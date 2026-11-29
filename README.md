@@ -1,21 +1,27 @@
 # Engineering Skills
 
-适用于 Codex 和 Claude Code 的研发技能包。当前提供需求澄清技能 `clarify-requirement`，帮助你把一个功能想法整理成可验收的需求草案。
+适用于 Codex 和 Claude Code 的五项研发技能。每项都可以单独调用，也可以沿同一项需求逐步推进。
 
-## 需求澄清
-
-提出想法后，如果涉及现有功能，技能会先查看相关文档和代码。遇到会影响本期范围或验收方式的问题时，每次问一个。信息足够后，它会整理出谁在什么场景下使用这项功能、本期要做什么，以及如何判断需求已经满足。
-
-例如，你说“给工作流加个监控”，它可能会问“工作流失败时，你最需要谁做什么？是让值班人员及时发现失败，还是让工作流作者定位出错节点？”如果你已经给出使用场景和验收条件，它会直接整理草案。[查看技能](skills/clarify-requirement/SKILL.md) · [查看示例](docs/requirement-replay.md)
+- **需求挖掘** · 逐轮澄清影响决策的问题，确定使用场景、范围和验收条件。 [clarify-requirement](skills/clarify-requirement/SKILL.md)
+- **架构与工具选型** · 比较已有底座、工具与自建方案，明确模块边界和选型依据。 [design-architecture](skills/design-architecture/SKILL.md)
+- **开发建设** · 从零开发、扩展现有项目或在 fork 上二开，交付可运行的功能。 [implement-feature](skills/implement-feature/SKILL.md)
+- **测试验证** · 沿用户路径执行验收，记录预期、实际结果和待验证项。 [verify-feature](skills/verify-feature/SKILL.md)
+- **交付部署** · 交付指定版本，核对目标环境或应用分发渠道的实际结果。 [deliver-release](skills/deliver-release/SKILL.md)
 
 ## 使用方法
 
-在本仓库的对话中输入“请按 skills/clarify-requirement/SKILL.md 帮我澄清这个需求”，然后描述你的想法。
-
-要在其他项目中使用，可在本仓库根目录运行以下命令，然后在新对话中点名使用 `clarify-requirement`。
+在本仓库的对话中可以直接说“按 skills/clarify-requirement/SKILL.md，帮我澄清工作流监控的需求”。要跨项目使用，在仓库根目录运行以下命令。
 
 ```sh
 mkdir -p ~/.agents/skills ~/.claude/skills
-ln -s "$PWD/skills/clarify-requirement" ~/.agents/skills/clarify-requirement
-ln -s "$PWD/skills/clarify-requirement" ~/.claude/skills/clarify-requirement
+for skill in "$PWD"/skills/*; do
+  for target in ~/.agents/skills ~/.claude/skills; do
+    dest="$target/${skill##*/}"
+    if [ ! -e "$dest" ] && [ ! -L "$dest" ]; then
+      ln -s "$skill" "$dest"
+    fi
+  done
+done
 ```
+
+在项目的新对话中点名使用技能。例如，“用 verify-feature 验收刚实现的失败详情页，核对节点名和错误原因”。[需求澄清示例](docs/requirement-replay.md)
